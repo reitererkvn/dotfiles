@@ -53,6 +53,7 @@ alias note='~/.local/bin/note'
 
 #
 # open yazi in CWD with y, quit with q to stay and Q to leave CWD
+alias y=yazi
 function yazi() {
 	local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
 	command yazi "$@" --cwd-file="$tmp"
