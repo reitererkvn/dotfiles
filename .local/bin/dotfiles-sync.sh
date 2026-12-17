@@ -17,7 +17,7 @@ fi
 # ==========================================
 find "$DEST" -type l -xtype l -lname "$SRC/*" -printf '%P\n' | while read -r orphan; do
     echo "Garbage Collection: Removing orphaned symlinks $orphan"
-    rm "$orphan"
+    rm "$DEST/$orphan"
 done
 echo "Done removing, resuming..."
 

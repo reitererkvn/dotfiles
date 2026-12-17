@@ -1,5 +1,6 @@
 [Unit]
 Description=Rclone Mount für %i
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -15,7 +16,6 @@ ExecStart=/usr/bin/rclone mount %i: /mnt/%i \
 ExecStop=/usr/bin/fusermount -u /mnt/%i
 Restart=on-failure
 RestartSec=10
-StartLimitIntervalSec=0
 
 [Install]
 WantedBy=default.target

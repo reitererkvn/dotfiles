@@ -9,7 +9,6 @@ SAVEHIST=10000
 setopt INC_APPEND_HISTORY
 setopt HIST_IGNORE_DUPS
 setopt HIST_IGNORE_SPACE
-setopt correct
 #
 # plugins
 source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
@@ -62,6 +61,6 @@ bindkey  "^[[1;5D" backward-word          # Strg + Pfeil Links
 [[ -f "$HOME/.vaultwarden" ]] && source "$HOME/.vaultwarden"
 
 
-# Added by Antigravity CLI installer
-export PATH="/home/kevin/.local/bin:$PATH"
-export PATH="/home/kevin/.local/bin:$PATH"
+# Deduplicate PATH and include user local bin
+typeset -U path
+export PATH="$HOME/.local/bin:$PATH"
