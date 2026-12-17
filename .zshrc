@@ -24,6 +24,15 @@ source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zs
 # customization
 # #############
 #
+# turn off auto-correct suggestions
+# Source - https://superuser.com/a/1547557
+# Posted by Abby Chau Yu Hoi, modified by community. See post 'Timeline' for change history
+# Retrieved 2026-12-17, License - CC BY-SA 4.0
+
+unsetopt correct_all
+unsetopt correct
+
+#
 # Signal-Hooks für das Kitty Python-Interface
 precmd() {
     # Sendet: "idle:::[Aktueller Pfad]"

@@ -1,0 +1,9 @@
+#!/usr/bin/env
+[Desktop Entry]
+Version=1.0
+Terminal=false
+Type=Application
+Name=Teams work
+Exec=uwsm app -- google-chrome-stable --app=https://teams.cloud.microsoft/
+Icon=teams
+StartupWMClass=teams

@@ -25,7 +25,12 @@ hl.window_rule({
     pseudo = true,
     opaque = true,
 })
-
+hl.window_rule({
+    match = { class = "chrome-teams.cloud.*" },
+    workspace = "special:magic",
+    pseudo = true,
+    opaque = true,
+})
 -- Workspace Rules: Empty (Games)
 hl.window_rule({ match = { class = "cs2" }, workspace = "empty" })
 hl.window_rule({ match = { class = "net-runelite-client-RuneLite" }, workspace = "empty", opaque = true })
