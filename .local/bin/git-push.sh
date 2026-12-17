@@ -20,18 +20,50 @@ fi
 
 echo "--- 📦 Starting git commit & GitHub sync ---"
 
+commit_and_push() {
+    local repo_dir="$1"
+    local label="$2"
+    local use_sudo_push="${3:-false}"
+
+    echo "» Verarbeite ${label}..."
+    (
+        cd "$repo_dir" || exit 1
+        git add .
+        if git diff --cached --quiet; then
+            echo "  Keine Änderungen in ${label}."
+            exit 0
+        fi
+
+        local commit_msg
+        commit_msg="$(lumen draft)" || {
+            echo "  Fehler: lumen draft fehlgeschlagen in ${label}." >&2
+            exit 1
+        }
+        if [ -z "$commit_msg" ]; then
+            echo "  Fehler: Leere Commit-Message von lumen draft in ${label}." >&2
+            exit 1
+        fi
+
+        printf '%s\n' "$commit_msg" | git commit -F - || exit 1
+
+        if [ "$use_sudo_push" = true ] && [ "$(id -u)" -eq 0 ]; then
+            sudo -u kevin git push
+        else
+            git push
+        fi
+    )
+}
+
 # 1. User Dotfiles
 if [ "$SYNC_USER" = true ]; then
-    echo "» Verarbeite ~/.dotfiles..."
-    cd ~/.dotfiles && git add . && oco --yes && git push
+    commit_and_push "$HOME/.dotfiles" "~/.dotfiles" false
 fi
 
 echo "--------------------------------------------"
 
 # 2. Infrastructure Monorepo
 if [ "$SYNC_INFRA" = true ]; then
-    echo "» Verarbeite /opt/infrastructure..."
-    cd /opt/infrastructure && git add . && oco --yes && sudo -u kevin git push || git push
+    commit_and_push "/opt/infrastructure" "/opt/infrastructure" true
 fi
 
 echo "--- ✅ Sync done ---"

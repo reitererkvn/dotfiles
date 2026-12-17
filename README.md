@@ -20,7 +20,7 @@ This repository is part of a **multi-repo desktop and automation setup**. It foc
 | Layer | Repository | Responsibility |
 | :--- | :--- | :--- |
 | **User-Space** | `~/.dotfiles` (This) | Cognitive ergonomics, Hyprland Lua, userland configs. |
-| **Infrastructure Monorepo** | `/opt/infrastructure` | **Ansible Master**, Hardware tweaks, systemd units, Docker stacks (NAS & Desktop). |
+| **Infrastructure Monorepo** | `/opt/infrastructure` | **Ansible Master**, systemd units, Docker stacks (NAS & DMZ). |
 
 ### Core User-Space Principles
 *   **Programmable Compositing:** Hyprland 0.55+ uses a **native Lua API**. This moves logic from static strings to a modular, event-driven architecture (Solar scheduling, dynamic layouts).
