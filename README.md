@@ -2,7 +2,7 @@
 
 **HyprCachyOS** is a specialized, performant, and reliable Linux desktop environment designed from the ground up to address the challenges of neurodivergence (ADHD). By combining the blistering speed of **CachyOS** and the **Hyprland** compositor with a structured, reliable automation setup, this repository minimizes cognitive load, eliminates context-switching friction, and keeps a multi-host environment stable and easy to maintain.
 
-> **Status:** Modular Decoupled Architecture (Stand: Mai 2026)
+> **Status:** Modular Decoupled Architecture (Stand: Dezember 2026)
 
 ## 🧠 The Vision: Cognitive Ergonomics (ADHD-First Design)
 
@@ -85,11 +85,11 @@ Located in `.local/bin`, these scripts manage the system state:
 | :--- | :--- |
 | `dotfiles-sync.sh` | The idempotent state synchronizer for symlinks. |
 | `hypr-lazy.sh` | The IPC socket listener for cognitive offloading and lazy-loading of heavy applications. |
-| `git-push.sh` | Automates Git state synchronization for the dotfiles repository. |
+| `git-push.sh` | Automates Git commit (`lumen draft`) & push for `~/.dotfiles` and `/opt/infrastructure`. |
 | `gdrive-live-sync.sh` | Manages rsync-based live syncs with Google Drive using intelligent exclusion lists. |
 | `apply-theme.sh` | Dynamic template renderer for system-wide theming. |
 | `install-userservice.sh` | Deploys and enables the `systemd --user` units for session management. |
 | `sun.lua` (Config) | **Solar Scheduler:** Lua-native event handler for wallpaper and aesthetic transitions. |
 
 ---
-*Refer to ANTIGRAVITY.md for architectural rules and system guidelines.*
+*Refer to `.gemini/config/GEMINI.md` for architectural rules and system guidelines.*
