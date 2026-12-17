@@ -28,18 +28,16 @@
 ## 3. Workflows & Repo-Exklusivität (Source of Truth)
 *   **STRIKTE TRENNUNG:**
     *   **User-Space (`~/.dotfiles/`):** Enthält ausschließlich User-Konfigurationen (Zsh, Hyprland, Kitty, Neovim, etc.).
-    *   **Infrastructure Monorepo (`/opt/infrastructure/`):** Source of Truth für das gesamte System-Setup (Ansible Playbooks, NAS-Dienste, Desktop-Hardware-Skripte, Docker Stacks). Läuft sowohl auf Desktop als auch auf NAS.
+    *   **Infrastructure Monorepo (`/opt/infrastructure/`):** Source of Truth für das gesamte Server-Setup (Ansible Playbooks, NAS-Dienste, DMZ Edge VPS, Docker Stacks). Läuft für `nas-01` und `dmz-01` (Desktop `homeserver` wird nicht mehr über Ansible verwaltet).
 *   **Secret Management:**
-    *   **RAM-Vault:** Einmaliges Entsperren via `sudo vault-unlock.sh` pro Boot. Token liegt in `/run/vault/bw_session`.
     *   **Zero-Leak:** Keine Klartext-Passwörter in Git.
     *   **Docker Compose Secrets:** Alle Container-Secrets (z.B. für Grafana, Immich, Paperless) stammen aus der verschlüsselten `group_vars/nas/secrets.yml` und werden über Ansible in die jeweiligen `.env.j2`- bzw. `compose/<service>.yml.j2`-Templates injiziert. Es dürfen keine unverwalteten `.env`-Dateien manuell auf dem NAS erstellt werden.
 *   **Repo-First:** Änderungen MÜSSEN zuerst im jeweiligen Repository erfolgen. Deployment via `dotfiles-sync.sh` (User) oder manueller Kopie (System).
 
 ## 4. Bekannte Fallstricke & Fixes
-*   **Bitwarden Token:** Der Session-Token in `/run/vault/bw_session` darf keinen Zeilenumbruch enthalten (via `printf` schreiben).
 *   **Ownership:** Alle Verzeichnisse unter `/opt/docker/` werden durch Ansible auf `root:root` vereinheitlicht, um Idempotenz-Konflikte zu vermeiden.
 *   **Semaphore Self-Restart:** Docker-Tasks in Semaphore nutzen den Tag `infrastructure_only` (im Task `Restart Docker Compose Stacks`), um zu verhindern, dass Semaphore sich während des Laufs selbst absägt.
-*   **Semaphore Task-Auswahl:** Durch die Aufteilung der Playbooks in `nas.yml` und `desktop.yml` wird sichergestellt, dass Tasks (z. B. "NAS update") strikt nur ihre Zielsysteme ansprechen, ohne dass sich Hosts überlagern. In Semaphore müssen dafür die korrekten Playbooks in den Task Templates hinterlegt sein.
+*   **Semaphore Task-Auswahl:** Durch die Aufteilung der Playbooks in `nas.yml` und `dmz.yml` wird sichergestellt, dass Tasks (z. B. "NAS update", "DMZ update") strikt nur ihre Zielsysteme ansprechen, ohne dass sich Hosts überlagern. In Semaphore müssen dafür die korrekten Playbooks in den Task Templates hinterlegt sein.
 *   **Home Assistant (Google Assistant):** Da die manuelle Google Assistant Integration (ohne Nabu Casa) genutzt wird, funktioniert die native HA-Oberfläche (Settings -> Voice assistants) NICHT für Google Home. Das Exponieren von Geräten MUSS ausschließlich über die `google_assistant_entities.yaml` (verwaltet durch das HACS Plugin *Google Home Exposure Manager*) erfolgen. Nach Änderungen muss Google über "Hey Google, synchronisiere meine Geräte" zum Pull gezwungen werden.
 *   **Immich Datenbank-Passwort:** Wenn das Postgres-Passwort für Immich geändert wird, reicht eine Anpassung im Vault nicht aus. Da Postgres das Passwort nur beim Initialstart setzt, muss das Passwort bei bereits laufenden Instanzen zwingend zusätzlich manuell im Container via `ALTER USER` geändert werden.
 *   **NVIDIA GPU & Systemd cgroup v2 (`nas-01`):** Docker auf `nas-01` muss zwingend `nvidia` als `default-runtime` mit aktiviertem **CDI-Modus (`mode = "cdi"`)** in `/etc/nvidia-container-runtime/config.toml` und generierter `/etc/cdi/nvidia.yaml` nutzen. Ohne CDI entzieht jedes `systemctl daemon-reload` am Host laufenden Containern (`immich_machine_learning`, `ollama`, `paperless_webserver`) die cgroup-v2-Geräterechte auf `/dev/nvidia*` (`Failed to initialize NVML: Unknown Error`), sodass KI-Jobs auf die CPU zurückfallen.
@@ -58,13 +56,12 @@
 - **Secret Management & Sicherheit:**
     *   ✅ Vaultwarden Instanz auf NAS (sicher über Cloudflare Tunnel auf `vault.rnet.at` exponiert, WAF aktiv & Signups via `SIGNUPS_ALLOWED=false` blockiert).
     *   ✅ **Ansible Vault:** Sämtliche Container-Secrets und Environment-Variablen werden verschlüsselt über `ansible-vault` (in `group_vars/nas/secrets.yml`) verwaltet und zur Laufzeit dynamisch injiziert. Es existieren keine Klartext-Passwords im Repository.
-    *   ⏳ Bitwarden CLI Integration auf Desktop & NAS (Skript `vault-unlock.sh` erzeugt Login-Fehler wegen User/Root Mismatch).
     *   ⏳ Backup von SSH-Keys (Private Keys) in den Vault.
     *   ⏳ Migration der `rclone.conf` Tokens in den Vault.
     *   ✅ Absicherung der öffentlichen Endpunkte: Vaultwarden & Paperless laufen sicher über Cloudflare Tunnel / OAuth.
     *   ⏳ Weitere Endpunkte (HA, Immich) z.B. via Cloudflare Access (Zero Trust) absichern.
-- **Ansible Playbooks:** Automatisierung des System-Setups für Desktop und NAS.
-    *   *Architektur:* Das Setup ist modularisiert. `site.yml` fungiert als Master-Include, während `nas.yml` und `desktop.yml` eine strikte, fehlerfreie Host-Trennung (für z. B. Semaphore) ermöglichen.
+- **Ansible Playbooks:** Automatisierung des Server-Setups für NAS (`nas-01`) und DMZ (`dmz-01`).
+    *   *Architektur:* Das Setup ist modularisiert. `site.yml` fungiert als Master-Include, während `nas.yml` und `dmz.yml` eine strikte, fehlerfreie Host-Trennung (für z. B. Semaphore) ermöglichen.
     *   *Docker-Deployment:* Die Rolle `nas_docker` verwaltet alle Container über dedizierte Service-Templates unter `roles/nas_docker/templates/compose/<service>.yml.j2` und `<service>.env.j2`. Alle Web-Services kommunizieren sicher isoliert über das `proxy_net`-Docker-Netzwerk.
 - **Openclaw Container (Gemini Telegram Bot):**
     - **Ziel:** Einrichtung und Fertigstellung des Openclaw Docker Containers.

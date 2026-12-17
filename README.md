@@ -32,9 +32,8 @@ This repository is part of a **multi-repo desktop and automation setup**. It foc
 ## 🔒 Security & Secret Management (Zero-Leak Policy)
 
 Reliability requires security. This system implements a strict zero-leak policy for credentials and sensitive data:
-*   **RAM-Vault:** Bitwarden sessions are managed in RAM (`/run/vault/`) and unlocked once per boot via `vault-unlock.sh`.
-*   **Environment Injection:** Secrets are never committed to Git. Docker services and scripts consume variables from local `.env` files and the Bitwarden CLI.
-*   **Isolation:** Sensitive configs (like `rclone.conf`) are being migrated to the vault to eliminate static secret files.
+*   **Environment Injection:** Secrets are never committed to Git. Infrastructure secrets are managed via Ansible Vault (`group_vars/nas/secrets.yml`).
+*   **Isolation:** Sensitive configs (like `rclone.conf`) are kept outside version control.
 
 ## 🤖 AI-Driven Engineering (The LLM Factor)
 
@@ -90,7 +89,6 @@ Located in `.local/bin`, these scripts manage the system state:
 | `gdrive-live-sync.sh` | Manages rsync-based live syncs with Google Drive using intelligent exclusion lists. |
 | `apply-theme.sh` | Dynamic template renderer for system-wide theming. |
 | `install-userservice.sh` | Deploys and enables the `systemd --user` units for session management. |
-| `vault-unlock.sh` | Manages secure RAM-based Bitwarden sessions. |
 | `sun.lua` (Config) | **Solar Scheduler:** Lua-native event handler for wallpaper and aesthetic transitions. |
 
 ---
